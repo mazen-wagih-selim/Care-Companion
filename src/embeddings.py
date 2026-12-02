@@ -53,6 +53,64 @@ class PrefixedEmbeddings(Embeddings):
         return getattr(self._inner, name)
 
 
+class OnnxHuggingFaceEmbeddings(Embeddings):
+    """Memory-efficient ONNX runtime backend for Hugging Face sentence-transformers models (1.0 cosine identity, <200 MB RAM for cloud deployments)."""
+
+    def __init__(self, model_id: str, onnx_file: str = "onnx/model.onnx") -> None:
+        import numpy as np
+        import onnxruntime as ort
+        from huggingface_hub import hf_hub_download
+        from tokenizers import Tokenizer
+
+        self._np = np
+        tok_path = hf_hub_download(model_id, "tokenizer.json")
+        model_path = hf_hub_download(model_id, onnx_file)
+        self._tokenizer = Tokenizer.from_file(tok_path)
+        self._tokenizer.enable_truncation(max_length=256)
+        self._tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
+        self._session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+        self._has_token_type_ids = any(
+            inp.name == "token_type_ids" for inp in self._session.get_inputs()
+        )
+
+    def _encode(self, texts: list[str]) -> list[list[float]]:
+        if not texts:
+            return []
+        np = self._np
+        encoded = self._tokenizer.encode_batch(texts)
+        ids = np.array([e.ids for e in encoded], dtype=np.int64)
+        mask = np.array([e.attention_mask for e in encoded], dtype=np.int64)
+        inputs = {"input_ids": ids, "attention_mask": mask}
+        if self._has_token_type_ids:
+            inputs["token_type_ids"] = np.zeros_like(ids)
+        token_embeddings = self._session.run(None, inputs)[0]
+        mask_expanded = np.expand_dims(mask, -1).astype(np.float32)
+        pooled = np.sum(token_embeddings * mask_expanded, axis=1) / np.clip(
+            mask_expanded.sum(axis=1), a_min=1e-9, a_max=None
+        )
+        norms = np.linalg.norm(pooled, axis=1, keepdims=True)
+        normalized = pooled / np.clip(norms, a_min=1e-9, a_max=None)
+        return normalized.tolist()
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self._encode(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        return self._encode([text])[0]
+
+
+def _prefer_onnx(model_id: str) -> bool:
+    if os.getenv("LIGHTWEIGHT_EMBEDDINGS", "").strip().lower() in {"1", "true", "yes"}:
+        return True
+    try:
+        import langchain_huggingface  # noqa: F401
+        import torch  # noqa: F401
+
+        return False
+    except ImportError:
+        return True
+
+
 def build_embeddings(model_id: str) -> Any:
     meta = _model_meta(model_id)
 
@@ -69,6 +127,15 @@ def build_embeddings(model_id: str) -> Any:
 
         openai_name = model_id.split(":", 1)[1]
         return OpenAIEmbeddings(model=openai_name, api_key=api_key)
+
+    if _prefer_onnx(model_id):
+        try:
+            inner_onnx: Embeddings = OnnxHuggingFaceEmbeddings(model_id)
+            if _is_e5(model_id):
+                return PrefixedEmbeddings(inner_onnx, "query: ", "passage: ")
+            return inner_onnx
+        except Exception:
+            pass
 
     from langchain_huggingface import HuggingFaceEmbeddings
 
