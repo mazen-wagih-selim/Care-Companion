@@ -1,0 +1,35 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Secrets & local environment files (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Agent orchestration & temporary logs
+.agent-logs/
+*.bak
+*.log
+task
+
+# Duplicate / archived local folders and submission zip packages
+Down-Syndrome-Support-Assistant/
+Down-Syndrome-Support-Assistant-main/
+*.zip
+
+# IDE & OS metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Legacy unused folder name
+chroma_db/

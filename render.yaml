@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: care-companion
+    runtime: docker
+    plan: free
+    healthCheckPath: /agent/api/health
+    envVars:
+      - key: PORT
+        value: "7860"
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openai/gpt-4o-mini
+      - key: HF_TOKEN
+        sync: false
+      - key: HF_IMAGE_MODEL
+        value: black-forest-labs/FLUX.1-dev

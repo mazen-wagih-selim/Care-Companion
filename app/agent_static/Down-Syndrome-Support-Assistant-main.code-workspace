@@ -1,0 +1,28 @@
+{
+	"folders": [
+		{
+			"path": "../../Down-Syndrome-Support-Assistant-main"
+		},
+		{
+			"path": "../../data"
+		},
+		{
+			"path": "../../docs"
+		},
+		{
+			"path": "../../notebooks"
+		},
+		{
+			"path": "../../src"
+		},
+		{
+			"path": "../../tests"
+		},
+		{
+			"path": ".."
+		},
+		{
+			"path": "../../chroma"
+		}
+	]
+}

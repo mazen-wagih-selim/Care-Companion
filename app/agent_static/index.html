@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Down Syndrome Support Agent</title>
+    <link rel="stylesheet" href="/agent/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <main class="main-panel">
+        <header class="topbar">
+          <div class="brand-block">
+            <div class="brand-logo">DS</div>
+            <div>
+              <p class="eyebrow">Evidence-backed assistant</p>
+              <h1>Care Companion</h1>
+            </div>
+          </div>
+          <div class="top-actions">
+            <a id="labLink" href="/lab" target="_blank" rel="noopener" class="icon-button" aria-label="Open Retrieval Lab" title="Open Retrieval Lab">⌕ <span>Retrieval Lab</span></a>
+            <button id="profileToggle" class="icon-button" aria-label="Open patient profile" title="Patient profile">◉ <span>Profile</span></button>
+            <button id="evidenceToggle" class="icon-button" aria-label="Open evidence" title="Evidence">✦ <span>Evidence</span></button>
+            <button id="newSession" class="secondary">New session</button>
+          </div>
+        </header>
+
+        <section class="welcome-strip">
+          <div>
+            <p class="eyebrow">Your care space</p>
+            <h2>What would you like to explore today?</h2>
+            <p>Ask a question, plan a home activity, or check what deserves attention next.</p>
+          </div>
+          <div class="alert-status"><span id="alertBadge" class="badge neutral">0</span><span>care alerts</span></div>
+        </section>
+
+        <div id="messagePanel" class="messages"></div>
+
+        <div class="composer-wrap">
+          <div class="prompt-chips" aria-label="Suggested questions">
+            <button type="button" class="prompt-chip" data-prompt="What screening tests should a newborn with Down Syndrome have?">Newborn screenings</button>
+            <button type="button" class="prompt-chip" data-prompt="What activities at home can help a toddler with Down Syndrome develop fine motor skills?">Fine motor activities</button>
+            <button type="button" class="prompt-chip" dir="rtl" data-prompt="ما هي الفحوصات الطبية اللازمة لحديثي الولادة المصابين بمتلازمة داون؟">فحوصات حديثي الولادة</button>
+            <button type="button" class="prompt-chip" dir="rtl" data-prompt="ما هي تمارين العلاج الطبيعي المناسبة لرضيع عمره 6 أشهر يعاني من ارتخاء العضلات؟">تمارين العلاج الطبيعي للرضع</button>
+          </div>
+          <textarea id="messageInput" dir="auto" rows="3" placeholder="Ask in English or Arabic (اسأل بالعربية أو الإنجليزية) about screenings, therapies, developmental support, or specialist care..."></textarea>
+          <div class="composer-actions">
+            <button id="imageBtn" class="secondary" type="button" title="Generate an educational or activity illustration from your current conversation">✦ Illustrate conversation</button>
+            <button id="sendBtn" class="primary">Send</button>
+          </div>
+        </div>
+      </main>
+
+      <aside class="drawer profile-drawer" id="profileDrawer" aria-hidden="true">
+        <div class="drawer-head"><div><p class="eyebrow">Personalise guidance</p><h2>Patient profile</h2></div><button class="close-button" data-close-drawer aria-label="Close profile">×</button></div>
+        <section class="profile-card">
+          <div class="profile-grid">
+            <label><span>Age</span><input id="ageYears" type="number" value="6" min="0" /></label>
+            <label><span>DS type</span><select id="dsType"><option>Trisomy 21</option><option>Mosaic</option><option>Translocation</option></select></label>
+            <label><span>Development</span><input id="developmentStage" value="Early childhood" /></label>
+            <label><span>Last thyroid</span><input id="thyroidStatus" value="2024-03-01" /></label>
+          </div>
+          <button id="profileApply" class="primary">Save profile</button>
+        </section>
+        <section class="alerts-panel">
+          <div class="section-head"><h2>Care alerts</h2><span class="badge neutral" id="drawerAlertBadge">0</span></div>
+          <div id="alertList" class="alert-list"></div>
+        </section>
+      </aside>
+
+      <aside class="drawer evidence-panel" id="evidenceDrawer" aria-hidden="true">
+        <div class="section-head">
+          <div><p class="eyebrow">Grounded answers</p><h2>Evidence</h2></div>
+          <button class="close-button" data-close-drawer aria-label="Close evidence">×</button>
+        </div>
+        <div id="evidenceContent" class="evidence-content empty">
+          <p>Select a response to inspect the guideline snippets.</p>
+        </div>
+      </aside>
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+    </div>
+
+    <script src="/agent/static/app.js?v=5"></script>
+  </body>
+</html>
